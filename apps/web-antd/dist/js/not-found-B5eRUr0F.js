@@ -1,0 +1,1 @@
+import{_ as a}from"./fallback.vue_vue_type_script_setup_true_lang-ChLCuA3H.js";import{aa as o,af as e,ag as t,ad as n}from"../jse/index-index-BTx2SI3j.js";import"./bootstrap-D-Wz-lle.js";import"./rotate-cw-BSQ2CXrZ.js";const i=o({name:"Fallback404Demo",__name:"not-found",setup(r){return(s,m)=>(t(),e(n(a),{status:"404"}))}});export{i as default};

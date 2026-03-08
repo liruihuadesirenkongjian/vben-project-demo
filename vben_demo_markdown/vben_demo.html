@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vben 框架文档</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 左侧目录 */
+        .sidebar {
+            width: 280px;
+            background-color: #fff;
+            border-right: 1px solid #e8e8e8;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-container {
+            padding: 16px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .toc {
+            padding: 16px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .toc-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #262626;
+        }
+
+        .toc-level-1 {
+            margin-bottom: 12px;
+        }
+
+        .toc-level-2 {
+            margin-left: 20px;
+            margin-bottom: 8px;
+        }
+
+        .toc-link {
+            display: block;
+            padding: 4px 8px;
+            text-decoration: none;
+            color: #595959;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .toc-link:hover {
+            color: #1890ff;
+            background-color: #e6f7ff;
+        }
+
+        .toc-link.active {
+            color: #1890ff;
+            background-color: #e6f7ff;
+        }
+
+        /* 右侧内容 */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 48px;
+            background-color: #fff;
+        }
+
+        .content-header {
+            margin-bottom: 32px;
+        }
+
+        .content-title {
+            font-size: 32px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+
+        .content-subtitle {
+            font-size: 16px;
+            color: #8c8c8c;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-subtitle {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+            margin: 24px 0 16px;
+        }
+
+        .section-content {
+            font-size: 16px;
+            color: #595959;
+            line-height: 1.8;
+        }
+
+        /* 代码块样式 */
+        .code-block {
+            margin: 16px 0;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .code-header {
+            background-color: #fafafa;
+            padding: 8px 16px;
+            border-bottom: 1px solid #e8e8e8;
+            font-size: 14px;
+            color: #8c8c8c;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+
+        .code-content {
+            background-color: #fafafa;
+            padding: 16px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .code-line {
+            display: block;
+            padding: 0 4px;
+        }
+
+        .code-line:nth-child(odd) {
+            background-color: #f5f5f5;
+        }
+
+        /* 表格样式 */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            border: 1px solid #e8e8e8;
+            text-align: left;
+        }
+
+        .table th {
+            background-color: #fafafa;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .table tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        /* 搜索结果 */
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: #fff;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            margin-top: -1px;
+        }
+
+        .search-result-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .search-result-item:hover {
+            background-color: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .search-result-highlight {
+            font-weight: 600;
+            color: #1890ff;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: 200px;
+                border-right: none;
+                border-bottom: 1px solid #e8e8e8;
+            }
+
+            .content {
+                padding: 16px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧目录 -->
+        <div class="sidebar">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="搜索文档内容..." id="searchInput">
+                <div class="search-results" id="searchResults" style="display: none;"></div>
+            </div>
+            <div class="toc">
+                <h2 class="toc-title">文档目录</h2>
+                <div class="toc-level-1">
+                    <a href="#overview" class="toc-link">1. 项目概述</a>
+                </div>
+                <div class="toc-level-1">
+                    <a href="#adapter" class="toc-link">2. 适配器系统</a>
+                    <div class="toc-level-2">
+                        <a href="#adapter-component" class="toc-link">2.1 组件适配器</a>
+                        <a href="#adapter-form" class="toc-link">2.2 表单适配器</a>
+                        <a href="#adapter-vxe-table" class="toc-link">2.3 VXE表格适配器</a>
+                    </div>
+                </div>
+                <div class="toc-level-1">
+                    <a href="#components" class="toc-link">3. 自定义组件</a>
+                    <div class="toc-level-2">
+                        <a href="#components-import" class="toc-link">3.1 导入组件</a>
+                    </div>
+                </div>
+                <div class="toc-level-1">
+                    <a href="#icons" class="toc-link">4. 图标系统</a>
+                    <div class="toc-level-2">
+                        <a href="#icons-svg" class="toc-link">4.1 SVG图标</a>
+                        <a href="#icons-iconify" class="toc-link">4.2 Iconify图标</a>
+                    </div>
+                </div>
+                <div class="toc-level-1">
+                    <a href="#demo" class="toc-link">5. 演示示例</a>
+                    <div class="toc-level-2">
+                        <a href="#demo-table" class="toc-link">5.1 表格示例</a>
+                        <a href="#demo-form" class="toc-link">5.2 表单示例</a>
+                    </div>
+                </div>
+                <div class="toc-level-1">
+                    <a href="#usage" class="toc-link">6. 使用指南</a>
+                    <div class="toc-level-2">
+                        <a href="#usage-table" class="toc-link">6.1 表格使用</a>
+                        <a href="#usage-form" class="toc-link">6.2 表单使用</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧内容 -->
+        <div class="content">
+            <div class="content-header">
+                <h1 class="content-title">Vben 框架文档</h1>
+                <p class="content-subtitle">基于 Vue 3 的企业级前端开发框架</p>
+            </div>
+
+            <!-- 1. 项目概述 -->
+            <section id="overview" class="section">
+                <h2 class="section-title">1. 项目概述</h2>
+                <div class="section-content">
+                    <p>Vben 框架是一个基于 Vue 3 的企业级前端开发框架，采用模块化、组件化的设计理念，提供了丰富的 UI 组件和工具函数，旨在帮助开发者快速构建高质量的企业级应用。</p>
+                    <p>主要特点：</p>
+                    <ul>
+                        <li>基于 Vue 3 + TypeScript</li>
+                        <li>支持多种 UI 库（如 Ant Design Vue）</li>
+                        <li>模块化设计，易于扩展</li>
+                        <li>丰富的内置组件和工具函数</li>
+                        <li>支持国际化</li>
+                        <li>完善的权限管理</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 2. 适配器系统 -->
+            <section id="adapter" class="section">
+                <h2 class="section-title">2. 适配器系统</h2>
+                <div class="section-content">
+                    <p>适配器系统是 Vben 框架的核心特性之一，它允许框架支持多种 UI 库，同时提供统一的 API 接口，便于开发者在不同 UI 库之间切换。</p>
+                </div>
+
+                <!-- 2.1 组件适配器 -->
+                <section id="adapter-component" class="section">
+                    <h3 class="section-subtitle">2.1 组件适配器</h3>
+                    <div class="section-content">
+                        <p>组件适配器位于 <code>src/adapter/component/index.ts</code>，负责注册和管理所有 UI 组件。</p>
+                        <div class="code-block">
+                            <div class="code-header">src/adapter/component/index.ts</div>
+                            <pre class="code-content">
+/**
+ * 通用组件共同的使用的基础组件，原先放在 adapter/form 内部，限制了使用范围，这里提取出来，方便其他地方使用
+ * 可用于 vben-form、vben-modal、vben-drawer 等组件使用,
+ */
+
+import type { Component } from 'vue';
+
+import type { BaseFormComponentType } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import { defineAsyncComponent, defineComponent, h, ref } from 'vue';
+
+import { ApiComponent, globalShareState, IconPicker } from '@vben/common-ui';
+import { $t } from '@vben/locales';
+
+import { notification } from 'ant-design-vue';
+
+// 异步导入 Ant Design Vue 组件
+const AutoComplete = defineAsyncComponent(
+  () => import('ant-design-vue/es/auto-complete'),
+);
+const Button = defineAsyncComponent(() => import('ant-design-vue/es/button'));
+const Checkbox = defineAsyncComponent(
+  () => import('ant-design-vue/es/checkbox'),
+);
+// ... 其他组件导入
+
+// 为组件添加默认占位符
+const withDefaultPlaceholder = <T extends Component>(
+  component: T,
+  type: 'input' | 'select',
+  componentProps: Recordable<any> = {},
+) => {
+  return defineComponent({
+    name: component.name,
+    inheritAttrs: false,
+    setup: (props: any, { attrs, expose, slots }) => {
+      const placeholder = 
+        props?.placeholder ||
+        attrs?.placeholder ||
+        $t(`ui.placeholder.${type}`);
+      // 透传组件暴露的方法
+      const innerRef = ref();
+      expose(
+        new Proxy(
+          {},
+          {
+            get: (_target, key) => innerRef.value?.[key],
+            has: (_target, key) => key in (innerRef.value || {}),
+          },
+        ),
+      );
+      return () =>
+        h(
+          component,
+          { ...componentProps, placeholder, ...props, ...attrs, ref: innerRef },
+          slots,
+        );
+    },
+  });
+};
+
+// 组件类型定义
+export type ComponentType =
+  | 'ApiCascader'
+  | 'ApiSelect'
+  | 'ApiTreeSelect'
+  | 'AutoComplete'
+  | 'Cascader'
+  | 'Checkbox'
+  | 'CheckboxGroup'
+  | 'DatePicker'
+  | 'DefaultButton'
+  | 'Divider'
+  | 'IconPicker'
+  | 'Input'
+  | 'InputNumber'
+  | 'InputPassword'
+  | 'Mentions'
+  | 'PrimaryButton'
+  | 'Radio'
+  | 'RadioGroup'
+  | 'RangePicker'
+  | 'Rate'
+  | 'Select'
+  | 'Space'
+  | 'Switch'
+  | 'Textarea'
+  | 'TimePicker'
+  | 'TreeSelect'
+  | 'Upload'
+  | BaseFormComponentType;
+
+// 初始化组件适配器
+async function initComponentAdapter() {
+  const components: Partial<Record<ComponentType, Component>> = {
+    // 注册组件
+    ApiSelect: withDefaultPlaceholder(
+      {
+        ...ApiComponent,
+        name: 'ApiSelect',
+      },
+      'select',
+      {
+        component: Select,
+        loadingSlot: 'suffixIcon',
+        visibleEvent: 'onDropdownVisibleChange',
+        modelPropName: 'value',
+      },
+    ),
+    ApiCascader: withDefaultPlaceholder(ApiComponent, 'select', {
+      component: Cascader,
+      fieldNames: { label: 'label', value: 'value', children: 'children' },
+      loadingSlot: 'suffixIcon',
+      modelPropName: 'value',
+      optionsPropName: 'options',
+      visibleEvent: 'onPopupVisibleChange',
+    }),
+    // ... 其他组件注册
+  };
+
+  // 将组件注册到全局共享状态中
+  globalShareState.setComponents(components);
+
+  // 定义全局共享状态中的消息提示
+  globalShareState.defineMessage({
+    // 复制成功消息提示
+    copyPreferencesSuccess: (title, content) => {
+      notification.success({
+        description: content,
+        message: title,
+        placement: 'bottomRight',
+      });
+    },
+  });
+}
+
+export { initComponentAdapter };
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2.2 表单适配器 -->
+                <section id="adapter-form" class="section">
+                    <h3 class="section-subtitle">2.2 表单适配器</h3>
+                    <div class="section-content">
+                        <p>表单适配器位于 <code>src/adapter/form.ts</code>，负责配置表单组件的行为。</p>
+                        <div class="code-block">
+                            <div class="code-header">src/adapter/form.ts</div>
+                            <pre class="code-content">
+import type {
+  VbenFormSchema as FormSchema,
+  VbenFormProps,
+} from '@vben/common-ui';
+
+import type { ComponentType } from './component';
+
+import { setupVbenForm, useVbenForm as useForm, z } from '@vben/common-ui';
+import { $t } from '@vben/locales';
+
+async function initSetupVbenForm() {
+  setupVbenForm<ComponentType>({
+    config: {
+      // ant design vue组件库默认都是 v-model:value
+      baseModelPropName: 'value',
+
+      // 一些组件是 v-model:checked 或者 v-model:fileList
+      modelPropNameMap: {
+        Checkbox: 'checked',
+        Radio: 'checked',
+        Switch: 'checked',
+        Upload: 'fileList',
+      },
+    },
+    defineRules: {
+      // 输入项目必填国际化适配
+      required: (value, _params, ctx) => {
+        if (value === undefined || value === null || value.length === 0) {
+          return $t('ui.formRules.required', [ctx.label]);
+        }
+        return true;
+      },
+      // 选择项目必填国际化适配
+      selectRequired: (value, _params, ctx) => {
+        if (value === undefined || value === null) {
+          return $t('ui.formRules.selectRequired', [ctx.label]);
+        }
+        return true;
+      },
+    },
+  });
+}
+
+const useVbenForm = useForm<ComponentType>;
+
+export { initSetupVbenForm, useVbenForm, z };
+
+export type VbenFormSchema = FormSchema<ComponentType>;
+export type { VbenFormProps };
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2.3 VXE表格适配器 -->
+                <section id="adapter-vxe-table" class="section">
+                    <h3 class="section-subtitle">2.3 VXE表格适配器</h3>
+                    <div class="section-content">
+                        <p>VXE表格适配器位于 <code>src/adapter/vxe-table.ts</code>，负责配置 VXE 表格组件。</p>
+                        <div class="code-block">
+                            <div class="code-header">src/adapter/vxe-table.ts</div>
+                            <pre class="code-content">
+import type { VxeTableGridOptions } from '@vben/plugins/vxe-table';
+
+import { h } from 'vue';
+
+import { SvgExcel, SvgFile, SvgPDF, SvgWord } from '@vben/icons';
+import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table';
+import { get } from '@vben/utils';
+
+import { objectOmit } from '@vueuse/core';
+import { Badge, Button, Image, Modal, Tag } from 'ant-design-vue';
+
+import { $t } from '#/locales';
+
+import { useVbenForm } from './form';
+
+setupVbenVxeTable({
+  configVxeTable: (vxeUI) => {
+    vxeUI.setConfig({
+      grid: {
+        align: 'center',
+        border: false,
+        columnConfig: {
+          resizable: true,
+        },
+        minHeight: 180,
+        formConfig: {
+          // 全局禁用vxe-table的表单配置，使用formOptions
+          enabled: false,
+        },
+        proxyConfig: {
+          autoLoad: true,
+          response: {
+            result: 'records',
+            total: 'total',
+            list: 'records',
+          },
+          showActiveMsg: true,
+          showResponseMsg: false,
+        },
+        round: true,
+        showOverflow: true,
+        size: 'small',
+      } as VxeTableGridOptions,
+    });
+
+    // 表格配置项可以用 cellRender: { name: 'Cell' },
+    vxeUI.renderer.add('Cell', {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      renderTableDefault({ options, props }, { column, row }) {
+        const value = get(row, column.field);
+        const tagOptions = options ?? [
+          { color: 'success', label: $t('common.enabled'), value: 1 },
+          { color: 'error', label: $t('common.disabled'), value: 0 },
+        ];
+        const tagItem = tagOptions.find(
+          (item) => String(item.value) === String(value),
+        );
+        return h('span', tagItem?.label);
+      },
+    });
+
+    // 表格配置项可以用 cellRender: { name: 'CellTag' },
+    vxeUI.renderer.add('CellTag', {
+      renderTableDefault({ options, props }, { column, row }) {
+        const value = get(row, column.field);
+        const tagOptions = options ?? [
+          { color: 'success', label: $t('common.enabled'), value: 1 },
+          { color: 'error', label: $t('common.disabled'), value: 0 },
+        ];
+        const tagItem = tagOptions.find(
+          (item) => String(item.value) === String(value),
+        );
+        return h(
+          Tag,
+          {
+            ...props,
+            ...objectOmit(tagItem ?? {}, ['label']),
+          },
+          { default: () => tagItem?.label ?? value },
+        );
+      },
+    });
+
+    // 表格配置项可以用 cellRender: { name: 'CellButtonAttachment' },
+    vxeUI.renderer.add('CellButtonAttachment', {
+      renderTableDefault(_renderOpts, params) {
+        const { column, row } = params;
+        const { props } = _renderOpts;
+
+        // 将任意输入规范化为 URL 列表
+        const toUrlList = (input: any): string[] => {
+          // ... URL 规范化逻辑
+        };
+
+        // 获取文件扩展名
+        const getExt = (url: any | string): string => {
+          // ... 获取文件扩展名逻辑
+        };
+
+        // 判断文件是否可预览
+        const isPreviewable = (ext: string): boolean => {
+          return [
+            'doc',
+            'docx',
+            'gif',
+            'jpeg',
+            'jpg',
+            'pdf',
+            'png',
+            'svg',
+            'webp',
+            'xls',
+            'xlsx',
+          ].includes(ext);
+        };
+
+        // 处理附件查看和下载
+        const handleAttachment = async (url: string) => {
+          const ext = getExt(url);
+          if (isPreviewable(ext)) {
+            // 对于可预览的文件，显示预览模态框
+            Modal.info({
+              title: '预览',
+              content: () => {
+                // 根据文件类型渲染不同内容
+                const renderPreviewContent = () => {
+                  if (
+                    ['gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'].includes(ext)
+                  ) {
+                    // 图片类型使用Image组件
+                    return h(Image, {
+                      src: url,
+                      style: {
+                        maxWidth: '80%',
+                        maxHeight: '250px',
+                        objectFit: 'contain',
+                        display: 'block',
+                        margin: '0 auto',
+                      },
+                      preview: false,
+                    });
+                  } else if (['pdf'].includes(ext)) {
+                    // PDF类型使用PDF图标
+                    return h('div', {
+                      style: {
+                        fontSize: '80px',
+                        color: '#1890ff',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        height: '250px',
+                      }
+                    }, [h(SvgPDF)]);
+                  } else if (['doc', 'docx'].includes(ext)) {
+                    // Word类型使用Word图标
+                    return h('div', {
+                      style: {
+                        fontSize: '80px',
+                        color: '#217346',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        height: '250px',
+                      }
+                    }, [h(SvgWord)]);
+                  } else if (['xls', 'xlsx'].includes(ext)) {
+                    // Excel类型使用Excel图标
+                    return h('div', {
+                      style: {
+                        fontSize: '80px',
+                        color: '#18a058',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        height: '250px',
+                      }
+                    }, [h(SvgExcel)]);
+                  } else {
+                    // 其他类型使用文件图标
+                    return h('div', {
+                      style: {
+                        fontSize: '80px',
+                        color: '#666',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        height: '250px',
+                      }
+                    }, [h(SvgFile)]);
+                  }
+                };
+
+                return h('div', { style: { textAlign: 'center', padding: '20px 0' } }, [
+                  renderPreviewContent(),
+                  h(
+                    'div',
+                    { style: { marginTop: '16px', fontSize: '14px', color: '#666' } },
+                    getFilenameFromUrl(url),
+                  ),
+                ]);
+              },
+              footer: () =>
+                h('div', { class: 'text-right' }, [
+                  h(
+                    Button,
+                    {
+                      size: 'small',
+                      onClick: () => {
+                        // 查看：在新标签页中打开
+                        openInNewTab(url);
+                        Modal.destroyAll();
+                      },
+                      style: { marginRight: '8px' },
+                    },
+                    { default: () => '查看' },
+                  ),
+                  h(
+                    Button,
+                    {
+                      size: 'small',
+                      type: 'primary',
+                      onClick: async () => {
+                        // 下载：直接下载，不需要打开标签
+                        await downloadAsBlob(url);
+                        Modal.destroyAll();
+                      },
+                    },
+                    { default: () => '下载' },
+                  ),
+                ]),
+              centered: true,
+              width: 600,
+              // 关闭按钮配置
+              closable: true,
+              // 禁止点击遮罩关闭
+              maskClosable: false,
+              // 关闭时不触发下载
+              onCancel: () => {
+                Modal.destroyAll();
+              },
+            });
+          } else {
+            // 对于不可预览的文件，直接下载
+            await downloadAsBlob(url);
+          }
+        };
+
+        // 渲染附件按钮列表
+        return h(
+          'div',
+          { class: 'flex-wrap gap-2' },
+          urls.map((url, index) =>
+            h(
+              Button,
+              {
+                key: index,
+                size: 'small',
+                type: 'link',
+                onClick: () => handleAttachment(url),
+              },
+              { default: () => props?.text || '查看附件' },
+            ),
+          ),
+        );
+      },
+    });
+
+    // 表格配置项可以用 cellRender: { name: 'CellLink' },
+    vxeUI.renderer.add('CellLink', {
+      renderTableDefault(renderOpts, params) {
+        const { props } = renderOpts;
+        const { row, column } = params;
+        return h(
+          Button,
+          {
+            size: 'small',
+            type: 'link',
+            onClick: () => {
+              // 如果传入了 onClick 回调，则调用它，并传递 row 和 column 信息
+              if (props?.onClick) {
+                props.onClick(row, column);
+              }
+            },
+          },
+          { default: () => props?.text },
+        );
+      },
+    });
+  },
+  useVbenForm,
+});
+
+export { useVbenVxeGrid };
+
+export type * from '@vben/plugins/vxe-table';
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- 3. 自定义组件 -->
+            <section id="components" class="section">
+                <h2 class="section-title">3. 自定义组件</h2>
+                <div class="section-content">
+                    <p>Vben 框架支持开发者创建自定义组件，以满足特定业务需求。</p>
+                </div>
+
+                <!-- 3.1 导入组件 -->
+                <section id="components-import" class="section">
+                    <h3 class="section-subtitle">3.1 导入组件</h3>
+                    <div class="section-content">
+                        <p>导入组件位于 <code>src/components/import/index.vue</code>，用于实现 Excel 文件的导入功能。</p>
+                        <div class="code-block">
+                            <div class="code-header">src/components/import/index.vue</div>
+                            <pre class="code-content">
+<script lang="ts" setup>
+import { computed, reactive } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+import { RequestClient } from '@vben/request';
+
+import { message, Spin, UploadDragger } from 'ant-design-vue';
+
+import { getAuthorization } from '#/utils/utils';
+
+// 定义组件接口类型
+interface ImportComponentProps {
+  title?: string;
+  uploadMsg?: string;
+  uploadAction: string;
+  projectCode?: string;
+  iconSize?: number;
+  showDownload?: boolean;
+  downloadText?: string;
+  onRefresh?: () => Promise<void> | void;
+}
+
+interface ImportComponentEmits {
+  importTemplate: [];
+  success: [data?: any];
+  close: [];
+}
+
+// 定义Props
+const props = withDefaults(defineProps<ImportComponentProps>(), {
+  title: 'Excel导入',
+  uploadMsg: '是否更新已经存在的数据',
+  projectCode: 'digital-trans-workbance',
+  iconSize: 48,
+  showDownload: true,
+  downloadText: '下载模板',
+  onRefresh: undefined,
+});
+
+// 定义Emits
+const emits = defineEmits<ImportComponentEmits>();
+
+// 创建Modal实例
+const [Modal, ModalApi] = useVbenModal({
+  title: props.title,
+  destroyOnClose: true,
+  showCancelButton: false,
+  showConfirmButton: false,
+  onOpenChange: (open) => {
+    if (!open) {
+      handleModalClose();
+    }
+  },
+});
+
+// 自定义上传请求
+const customRequest = async (options: any) => {
+  // ... 自定义上传逻辑
+};
+
+// 暴露方法给父组件
+defineExpose({
+  open: () => {
+    ModalApi.open();
+  },
+  close: () => {
+    ModalApi.close();
+  },
+  reset: resetUploadState,
+});
+</script>
+
+<template>
+  <Modal :title="props.title">
+    <Spin tip="上传中..." :spinning="upload.uploadStatus === 'uploading'">
+      <div class="import-container">
+        <UploadDragger
+          name="file"
+          accept=".xlsx, .xls"
+          :file-list:any="upload.fileList"
+          :multiple="false"
+          :custom-request="customRequest"
+        >
+          <div class="upload-icon-container">
+            <p
+              class="ant-upload-drag-icon"
+              :style="{ fontSize: `${iconSize}px` }"
+            >
+              <span class="icon-placeholder">📁</span>
+            </p>
+            <p class="ant-upload-text">请将文件拖拽到此处上传</p>
+            <p class="ant-upload-hint">
+              支持单个上传，也可以点击后选择文件上传
+            </p>
+          </div>
+        </UploadDragger>
+
+        <!-- 动态显示下载模板按钮 -->
+        <div v-if="props.showDownload" class="download-container">
+          <a @click="importTemplate" class="download-link">
+            {{ props.downloadText }}
+          </a>
+        </div>
+      </div>
+    </Spin>
+  </Modal>
+</template>
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- 4. 图标系统 -->
+            <section id="icons" class="section">
+                <h2 class="section-title">4. 图标系统</h2>
+                <div class="section-content">
+                    <p>Vben 框架提供了完善的图标系统，支持 SVG 图标和 Iconify 图标。</p>
+                </div>
+
+                <!-- 4.1 SVG图标 -->
+                <section id="icons-svg" class="section">
+                    <h3 class="section-subtitle">4.1 SVG图标</h3>
+                    <div class="section-content">
+                        <p>SVG 图标位于 <code>packages/icons/src/svg/icons/</code> 目录下，每个图标都是一个独立的 SVG 文件。</p>
+                        <div class="code-block">
+                            <div class="code-header">packages/icons/src/svg/index.ts</div>
+                            <pre class="code-content">
+import { createIconifyIcon } from '@vben-core/icons';
+
+import './load.js';
+
+const SvgAvatar1Icon = createIconifyIcon('svg:avatar-1');
+const SvgAvatar2Icon = createIconifyIcon('svg:avatar-2');
+const SvgAvatar3Icon = createIconifyIcon('svg:avatar-3');
+const SvgAvatar4Icon = createIconifyIcon('svg:avatar-4');
+const SvgDownloadIcon = createIconifyIcon('svg:download');
+const SvgCardIcon = createIconifyIcon('svg:card');
+const SvgBellIcon = createIconifyIcon('svg:bell');
+const SvgCakeIcon = createIconifyIcon('svg:cake');
+const SvgAntdvLogoIcon = createIconifyIcon('svg:antdv-logo');
+const SvgGithubIcon = createIconifyIcon('svg:github');
+const SvgGoogleIcon = createIconifyIcon('svg:google');
+const SvgQQChatIcon = createIconifyIcon('svg:qqchat');
+const SvgWeChatIcon = createIconifyIcon('svg:wechat');
+const SvgDingDingIcon = createIconifyIcon('svg:dingding');
+const SvgPDF = createIconifyIcon('svg:PDF');
+const SvgWord = createIconifyIcon('svg:Word');
+const SvgExcel = createIconifyIcon('svg:Excel');
+const SvgWeiZhi = createIconifyIcon('svg:weizhi');
+
+export {
+  SvgAntdvLogoIcon,
+  SvgAvatar1Icon,
+  SvgAvatar2Icon,
+  SvgAvatar3Icon,
+  SvgAvatar4Icon,
+  SvgBellIcon,
+  SvgCakeIcon,
+  SvgCardIcon,
+  SvgDingDingIcon,
+  SvgDownloadIcon,
+  SvgExcel,
+  SvgGithubIcon,
+  SvgGoogleIcon,
+  SvgPDF,
+  SvgQQChatIcon,
+  SvgWeChatIcon,
+  SvgWeiZhi,
+  SvgWord,
+};
+                            </pre>
+                        </div>
+                        <p>使用方式：</p>
+                        <div class="code-block">
+                            <div class="code-header">使用示例</div>
+                            <pre class="code-content">
+import { SvgPDF, SvgWord, SvgExcel } from '@vben/icons';
+
+// 在组件中使用
+const renderPreviewContent = () => {
+  if (['pdf'].includes(ext)) {
+    return h('div', {
+      style: {
+        fontSize: '80px',
+        color: '#1890ff',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '250px',
+      }
+    }, [h(SvgPDF)]);
+  } else if (['doc', 'docx'].includes(ext)) {
+    return h('div', {
+      style: {
+        fontSize: '80px',
+        color: '#217346',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '250px',
+      }
+    }, [h(SvgWord)]);
+  } else if (['xls', 'xlsx'].includes(ext)) {
+    return h('div', {
+      style: {
+        fontSize: '80px',
+        color: '#18a058',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '250px',
+      }
+    }, [h(SvgExcel)]);
+  }
+};
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4.2 Iconify图标 -->
+                <section id="icons-iconify" class="section">
+                    <h3 class="section-subtitle">4.2 Iconify图标</h3>
+                    <div class="section-content">
+                        <p>Iconify 图标位于 <code>packages/icons/src/iconify/index.ts</code>，支持通过 Iconify 生态系统使用大量图标。</p>
+                        <div class="code-block">
+                            <div class="code-header">packages/icons/src/iconify/index.ts</div>
+                            <pre class="code-content">
+// Iconify 图标配置
+// 可以在这里配置常用的 Iconify 图标
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- 5. 演示示例 -->
+            <section id="demo" class="section">
+                <h2 class="section-title">5. 演示示例</h2>
+                <div class="section-content">
+                    <p>演示示例位于 <code>src/views/demo/</code> 目录下，展示了框架的各种功能和组件的使用方式。</p>
+                </div>
+
+                <!-- 5.1 表格示例 -->
+                <section id="demo-table" class="section">
+                    <h3 class="section-subtitle">5.1 表格示例</h3>
+                    <div class="section-content">
+                        <p>表格示例展示了 VXE 表格的基本使用方式，包括数据加载、分页、排序、筛选等功能。</p>
+                        <div class="code-block">
+                            <div class="code-header">src/views/demo/common-user/common-user.vue</div>
+                            <pre class="code-content">
+<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+
+import { reactive, ref } from 'vue';
+
+// @ts-ignore
+import { confirm, Page, useVbenModal } from '@vben/common-ui';
+
+// @ts-ignore
+import { Button, message, Modal, Space } from 'ant-design-vue';
+
+// @ts-ignore
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import ImportExcel from '#/components/import/index.vue';
+
+// @ts-ignore
+import approvePay from './components/approvePay.vue';
+// @ts-ignore
+import Form from './components/enterpriseClassificationForm.vue';
+import { useColumns, useGridFormSchema } from './config/data';
+import { api } from './config/mock';
+
+const [FormModal, formDrawerApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+const callBack = reactive<any>({
+  title: ceshiLinkBtn,
+});
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+    submitOnChange: true,
+  },
+  gridOptions: {
+    columns: useColumns(callBack),
+    height: '800px',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }: any, formValues: any) => {
+          return await api.projectPage({
+            current: page.currentPage,
+            size: page.pageSize,
+            ...formValues,
+          });
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+    },
+    toolbarConfig: {
+      custom: true,
+      export: false,
+      refresh: { code: 'query' },
+      search: true,
+      zoom: false,
+    },
+  } as VxeTableGridOptions,
+});
+
+// 新增
+function onCreate() {
+  formDrawerApi.setState({ title: '新增' }).setData({}).open();
+}
+
+// 编辑
+function onEdit(row: any) {
+  formDrawerApi.setState({ title: '编辑' }).setData(row).open();
+}
+
+// 查看
+function onView(row: any) {
+  formDrawerApi
+    .setState({ title: '查看' })
+    .setData({ ...row, isView: true })
+    .open();
+}
+</script>
+
+<template>
+  <Page auto-content-height>
+    <FormModal @success="onRefresh" />
+    <approvePayModal @success="onRefresh" />
+    <Grid :table-title="table_title">
+      <template #toolbar-tools>
+        <Space>
+          <Button type="primary" @click="downloadTemplate"> 下载模版 </Button>
+          <Button type="primary" @click="onTolead"> 导入数据(弹窗式) </Button>
+          <Button type="primary" @click="importFiles">
+            导入数据(按钮式)
+          </Button>
+          <Button type="primary" @click="exportFiles"> 导出数据 </Button>
+          <Button type="primary" @click="onCreate"> 新增企业定级评测 </Button>
+        </Space>
+      </template>
+      <template #action="{ row }">
+        <Space>
+          <Button type="primary" size="small" @click="onView(row)">查看</Button>
+          <Button type="primary" size="small" @click="onEdit(row)">编辑</Button>
+          <Button
+            type="primary"
+            size="small"
+            v-access="['ratingEvaluation:enterpriseClassification:approve']"
+            @click="onAudit(row)"
+          >
+            审核
+          </Button>
+          <Button type="primary" size="small" danger @click="onDelete(row)">
+            删除
+          </Button>
+          <Button
+            type="primary"
+            size="small"
+            v-access="['ratingEvaluation:enterpriseClassification:sure']"
+            @click="onAffirm(row)"
+          >
+            确认
+          </Button>
+        </Space>
+      </template>
+    </Grid>
+  </Page>
+</template>
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- 6. 使用指南 -->
+            <section id="usage" class="section">
+                <h2 class="section-title">6. 使用指南</h2>
+                <div class="section-content">
+                    <p>本章节介绍如何使用 Vben 框架开发应用。</p>
+                </div>
+
+                <!-- 6.1 表格使用 -->
+                <section id="usage-table" class="section">
+                    <h3 class="section-subtitle">6.1 表格使用</h3>
+                    <div class="section-content">
+                        <p>使用 VXE 表格需要以下步骤：</p>
+                        <ol>
+                            <li>导入 <code>useVbenVxeGrid</code> 函数</li>
+                            <li>配置表格列和数据源</li>
+                            <li>在模板中使用 <code>Grid</code> 组件</li>
+                        </ol>
+                        <div class="code-block">
+                            <div class="code-header">表格使用示例</div>
+                            <pre class="code-content">
+<template>
+  <Grid :table-title="table_title">
+    <template #toolbar-tools>
+      <!-- 自定义工具栏按钮 -->
+      <Space>
+        <Button type="primary" @click="onCreate"> 新增 </Button>
+        <Button type="primary" @click="exportFiles"> 导出数据 </Button>
+      </Space>
+    </template>
+    <template #action="{ row }">
+      <!-- 自定义操作列 -->
+      <Space>
+        <Button type="primary" size="small" @click="onView(row)">查看</Button>
+        <Button type="primary" size="small" @click="onEdit(row)">编辑</Button>
+        <Button type="primary" size="small" danger @click="onDelete(row)">删除</Button>
+      </Space>
+    </template>
+  </Grid>
+</template>
+
+<script setup lang="ts">
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useColumns, useGridFormSchema } from './config/data';
+import { api } from './config/mock';
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+    submitOnChange: true,
+  },
+  gridOptions: {
+    columns: useColumns(),
+    height: '800px',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }: any, formValues: any) => {
+          return await api.projectPage({
+            current: page.currentPage,
+            size: page.pageSize,
+            ...formValues,
+          });
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+    },
+    toolbarConfig: {
+      custom: true,
+      export: false,
+      refresh: { code: 'query' },
+      search: true,
+      zoom: false,
+    },
+  },
+});
+</script>
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6.2 表单使用 -->
+                <section id="usage-form" class="section">
+                    <h3 class="section-subtitle">6.2 表单使用</h3>
+                    <div class="section-content">
+                        <p>使用 Vben 表单需要以下步骤：</p>
+                        <ol>
+                            <li>导入 <code>useVbenForm</code> 函数</li>
+                            <li>配置表单字段和验证规则</li>
+                            <li>在模板中使用 <code>VbenForm</code> 组件</li>
+                        </ol>
+                        <div class="code-block">
+                            <div class="code-header">表单使用示例</div>
+                            <pre class="code-content">
+<template>
+  <VbenForm
+    :schema="formSchema"
+    :model="formData"
+    @submit="handleSubmit"
+    :label-width="120"
+  />
+</template>
+
+<script setup lang="ts">
+import { VbenFormSchema } from '@vben/common-ui';
+import { useVbenForm } from './adapter/form';
+
+const { model: formData, schema: formSchema } = useVbenForm({
+  fields: {
+    username: {
+      type: 'input',
+      label: '用户名',
+      rules: z.string().min(3, '用户名长度不能少于3个字符').max(20, '用户名长度不能超过20个字符'),
+      componentProps: {
+        placeholder: '请输入用户名',
+        allowClear: true,
+      },
+      colProps: {
+        span: 12,
+      },
+    },
+    email: {
+      type: 'input',
+      label: '邮箱',
+      rules: z.string().email('请输入有效的邮箱地址'),
+      componentProps: {
+        placeholder: '请输入邮箱',
+        allowClear: true,
+      },
+      colProps: {
+        span: 12,
+      },
+    },
+    // 更多字段...
+  },
+  labelWidth: 120,
+});
+
+const handleSubmit = () => {
+  console.log('表单数据:', formData.value);
+  // 提交表单数据到服务器
+};
+</script>
+                            </pre>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // 目录点击事件
+        document.querySelectorAll('.toc-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // 更新激活状态
+                    document.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // 搜索功能
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+
+        // 文档内容索引
+        const documentContent = {
+            overview: {
+                title: '1. 项目概述',
+                content: 'Vben 框架是一个基于 Vue 3 的企业级前端开发框架，采用模块化、组件化的设计理念，提供了丰富的 UI 组件和工具函数，旨在帮助开发者快速构建高质量的企业级应用。'
+            },
+            adapter: {
+                title: '2. 适配器系统',
+                content: '适配器系统是 Vben 框架的核心特性之一，它允许框架支持多种 UI 库，同时提供统一的 API 接口，便于开发者在不同 UI 库之间切换。'
+            },
+            'adapter-component': {
+                title: '2.1 组件适配器',
+                content: '组件适配器位于 src/adapter/component/index.ts，负责注册和管理所有 UI 组件。'
+            },
+            'adapter-form': {
+                title: '2.2 表单适配器',
+                content: '表单适配器位于 src/adapter/form.ts，负责配置表单组件的行为。'
+            },
+            'adapter-vxe-table': {
+                title: '2.3 VXE表格适配器',
+                content: 'VXE表格适配器位于 src/adapter/vxe-table.ts，负责配置 VXE 表格组件。'
+            },
+            components: {
+                title: '3. 自定义组件',
+                content: 'Vben 框架支持开发者创建自定义组件，以满足特定业务需求。'
+            },
+            'components-import': {
+                title: '3.1 导入组件',
+                content: '导入组件位于 src/components/import/index.vue，用于实现 Excel 文件的导入功能。'
+            },
+            icons: {
+                title: '4. 图标系统',
+                content: 'Vben 框架提供了完善的图标系统，支持 SVG 图标和 Iconify 图标。'
+            },
+            'icons-svg': {
+                title: '4.1 SVG图标',
+                content: 'SVG 图标位于 packages/icons/src/svg/icons/ 目录下，每个图标都是一个独立的 SVG 文件。'
+            },
+            'icons-iconify': {
+                title: '4.2 Iconify图标',
+                content: 'Iconify 图标位于 packages/icons/src/iconify/index.ts，支持通过 Iconify 生态系统使用大量图标。'
+            },
+            demo: {
+                title: '5. 演示示例',
+                content: '演示示例位于 src/views/demo/ 目录下，展示了框架的各种功能和组件的使用方式。'
+            },
+            'demo-table': {
+                title: '5.1 表格示例',
+                content: '表格示例展示了 VXE 表格的基本使用方式，包括数据加载、分页、排序、筛选等功能。'
+            },
+            usage: {
+                title: '6. 使用指南',
+                content: '本章节介绍如何使用 Vben 框架开发应用。'
+            },
+            'usage-table': {
+                title: '6.1 表格使用',
+                content: '使用 VXE 表格需要以下步骤：1. 导入 useVbenVxeGrid 函数 2. 配置表格列和数据源 3. 在模板中使用 Grid 组件'
+            },
+            'usage-form': {
+                title: '6.2 表单使用',
+                content: '使用 Vben 表单需要以下步骤：1. 导入 useVbenForm 函数 2. 配置表单字段和验证规则 3. 在模板中使用 VbenForm 组件'
+            }
+        };
+
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.trim();
+            if (!searchTerm) {
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            const results = [];
+            for (const [key, value] of Object.entries(documentContent)) {
+                if (value.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                    value.content.toLowerCase().includes(searchTerm.toLowerCase())) {
+                    results.push({ key, title: value.title, content: value.content });
+                }
+            }
+
+            if (results.length > 0) {
+                displaySearchResults(results, searchTerm);
+            } else {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        function displaySearchResults(results, searchTerm) {
+            searchResults.innerHTML = '';
+            results.forEach(result => {
+                const item = document.createElement('div');
+                item.className = 'search-result-item';
+                item.innerHTML = `
+                    <div class="search-result-title">${highlightText(result.title, searchTerm)}</div>
+                    <div class="search-result-content">${highlightText(result.content, searchTerm)}</div>
+                `;
+                item.addEventListener('click', () => {
+                    const targetElement = document.querySelector(`#${result.key}`);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                        searchResults.style.display = 'none';
+                        searchInput.value = '';
+                    }
+                });
+                searchResults.appendChild(item);
+            });
+            searchResults.style.display = 'block';
+        }
+
+        function highlightText(text, searchTerm) {
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            return text.replace(regex, '<span class="search-result-highlight">$1</span>');
+        }
+
+        // 点击页面其他地方关闭搜索结果
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

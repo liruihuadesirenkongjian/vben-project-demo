@@ -1,0 +1,1 @@
+import{_ as o}from"./fallback.vue_vue_type_script_setup_true_lang-ChLCuA3H.js";import{aa as a,af as n,ag as s,ad as t}from"../jse/index-index-BTx2SI3j.js";import"./bootstrap-D-Wz-lle.js";import"./rotate-cw-BSQ2CXrZ.js";const f=a({__name:"coming-soon",setup(e){return(r,m)=>(s(),n(t(o),{status:"coming-soon"}))}});export{f as default};
