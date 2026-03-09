@@ -1,6 +1,6 @@
 # digital-trans-home-web-new
-
-# 长治数产服务平台项目-新版框架
+1
+# 长治数产服务平台项目-新版框架111
 
 ## 当前分支内容按照vben文档精简框架内容   [https://doc.vben.pro/guide/introduction/thin.html]
 
